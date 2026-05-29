@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>R&D Intelligence — CPO Leadership View</title>
+<meta name="viewport" content="width=1400"/>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+:root{
+  --bg:#0b1020; --panel:#121a33; --panel-2:#0f162c; --line:#1f2a4a;
+  --text:#e7ecf7; --muted:#8695bd; --accent:#6aa3ff; --accent-2:#7ee0c1;
+  --warn:#ffb547; --danger:#ff6b81; --good:#4ad295; --chip:#1a244a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:linear-gradient(180deg,#070b1a 0%,#0b1020 100%);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+a{color:var(--accent);text-decoration:none}
+.wrap{max-width:1400px;margin:0 auto;padding:24px 28px 64px}
+header{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:34px;height:34px;border-radius:9px;background:conic-gradient(from 220deg,#6aa3ff,#7ee0c1,#ffb547,#ff6b81,#6aa3ff);filter:saturate(1.1)}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{background:var(--chip);color:#cfdcff;border:1px solid var(--line);padding:6px 10px;border-radius:999px;font-size:12px;cursor:pointer;user-select:none;transition:all .15s ease}
+.chip:hover{background:#1c2a54;border-color:#324174;color:#fff}
+.chip.active{background:#24376b;color:#fff;border-color:#3a539f;box-shadow:0 0 0 2px rgba(106,163,255,.18)}
+.chip.sep{pointer-events:none;opacity:.6}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(6,1fr)}
+.card{background:linear-gradient(180deg,var(--panel) 0%,var(--panel-2) 100%);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 1px 0 rgba(255,255,255,.02) inset}
+.kpi .label{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em}
+.kpi .val{font-size:26px;font-weight:600;margin-top:6px;letter-spacing:-.01em}
+.kpi .delta{font-size:12px;margin-top:4px}
+.delta.up{color:var(--good)} .delta.down{color:var(--danger)} .delta.flat{color:var(--muted)}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:28px 2px 10px}
+.section-title h2{font-size:15px;margin:0;letter-spacing:.01em;color:#dfe7fb}
+.section-title .hint{color:var(--muted);font-size:12px}
+.row-2{grid-template-columns:1.35fr 1fr}
+.row-3{grid-template-columns:1fr 1fr 1fr}
+.row-2-1{grid-template-columns:2fr 1fr}
+.chart{width:100%;height:260px}
+.chart-tall{height:320px}
+.card h3{font-size:14px;margin:0 0 4px;font-weight:600;color:#e7ecf7}
+.card .caption{color:var(--muted);font-size:12px;margin-bottom:10px}
+.sources{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.src{background:#101a38;border:1px solid #223060;color:#9db1e6;font-size:11px;padding:3px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:6px}
+.src::before{content:"";width:6px;height:6px;background:var(--accent);border-radius:50%}
+.src.gong::before{background:#ff9b5a} .src.zendesk::before{background:#4ad295} .src.salesforce::before{background:#00a1e0}
+.src.jira::before{background:#8bb7ff} .src.slack::before{background:#ecb22e} .src.github::before{background:#c9d1ff}
+.src.sigma::before{background:#b088ff} .src.gmail::before{background:#ef6c5a} .src.confluence::before{background:#79c6ff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--muted);font-weight:500;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+tr:hover td{background:#131c3c}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:500}
+.pill.green{background:rgba(74,210,149,.14);color:#6adf9f;border:1px solid rgba(74,210,149,.28)}
+.pill.amber{background:rgba(255,181,71,.14);color:#ffc77a;border:1px solid rgba(255,181,71,.3)}
+.pill.red{background:rgba(255,107,129,.14);color:#ff8d9e;border:1px solid rgba(255,107,129,.3)}
+.pill.grey{background:#1a244a;color:#9db1e6;border:1px solid #223060}
+.quote{background:#0f1733;border-left:3px solid var(--accent);padding:10px 12px;border-radius:6px;color:#d1dcf8;font-size:13px;margin:8px 0}
+.quote .who{color:var(--muted);font-size:11.5px;margin-top:4px}
+.ask{background:linear-gradient(180deg,#12204a 0%,#0f1733 100%);border:1px solid #28397a;border-radius:14px;padding:18px}
+.q{background:#0e1836;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.q .qtext{color:#cfe0ff;font-weight:500;margin-bottom:6px}
+.q .ans{color:#e7ecf7;font-size:13px;line-height:1.55}
+.prov{color:var(--muted);font-size:11.5px;margin-top:6px}
+.footer{color:var(--muted);font-size:11.5px;margin-top:32px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between}
+.person{display:flex;align-items:center;gap:8px}
+.avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#6aa3ff,#7ee0c1);color:#0b1020;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.mini-spark{width:80px;height:24px;display:inline-block;vertical-align:middle}
+.tag{font-size:11px;color:var(--muted)}
+.fade{animation:fade .35s ease}
+@keyframes fade{from{opacity:.2;transform:translateY(2px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <div class="logo"></div>
+    <div>
+      <h1>R&amp;D Intelligence — CPO Leadership View</h1>
+      <div class="sub" id="subtitle">Live view of product, customers, and delivery · Week of Mon May 25 – Thu May 28, 2026 · Powered by Outlay's product, customer and delivery graph</div>
+    </div>
+  </div>
+  <div class="filters" id="filters">
+    <span class="chip active" data-period="week">This week</span>
+    <span class="chip" data-period="4wk">Last 4 weeks</span>
+    <span class="chip" data-period="qtd">Quarter to date</span>
+    <span class="chip sep">·</span>
+    <span class="chip sep">All pods</span>
+    <span class="chip sep">Tier 1 accounts</span>
+  </div>
+</header>
+<!-- KPI STRIP -->
+<div class="grid kpis" id="kpiStrip">
+  <div class="card kpi"><div class="label" id="k1-label"></div><div class="val" id="k1-val"></div><div class="delta" id="k1-delta"></div></div>
+  <div class="card kpi"><div class="label" id="k2-label"></div><div class="val" id="k2-val"></div><div class="delta" id="k2-delta"></div></div>
+  <div class="card kpi"><div class="label" id="k3-label"></div><div class="val" id="k3-val"></div><div class="delta" id="k3-delta"></div></div>
+  <div class="card kpi"><div class="label" id="k4-label"></div><div class="val" id="k4-val"></div><div class="delta" id="k4-delta"></div></div>
+  <div class="card kpi"><div class="label" id="k5-label"></div><div class="val" id="k5-val"></div><div class="delta" id="k5-delta"></div></div>
+  <div class="card kpi"><div class="label" id="k6-label"></div><div class="val" id="k6-val" style="font-size:15px;line-height:1.35;font-weight:500"></div><div class="delta" id="k6-delta"></div></div>
+</div>
+<!-- SECTION 1: WHAT'S LANDING -->
+<div class="section-title">
+  <h2>1 · What's landing — feature adoption intelligence</h2>
+  <span class="hint" id="adoptHint">Recent GA launches · adoption benchmarked vs expected curve</span>
+</div>
+<div class="grid row-2">
+  <div class="card">
+    <h3 id="adoptTitle">Adoption curves — last 6 GA launches</h3>
+    <div class="caption">% of eligible weekly active users using the feature across the time window</div>
+    <div id="adoptionChart" class="chart chart-tall"></div>
+    <div class="sources"><span class="src sigma">Sigma · WAU cube</span><span class="src jira">Jira · roadmap items</span><span class="src confluence">Confluence · PRDs</span></div>
+  </div>
+  <div class="card">
+    <h3>Over- and under-performers</h3>
+    <div class="caption">Variance vs expected adoption curve at T+4 weeks</div>
+    <table><thead><tr><th>Feature</th><th>Owner</th><th>vs plan</th><th>Note</th></tr></thead>
+      <tbody id="perfTable"></tbody>
+    </table>
+    <div class="sources"><span class="src sigma">Sigma</span><span class="src jira">Roadmap · Jira</span><span class="src gong">Gong</span><span class="src slack">Slack · #launches</span></div>
+  </div>
+</div>
+<!-- SECTION 2: VOC -->
+<div class="section-title">
+  <h2>2 · Voice of the customer — stitched across every touchpoint</h2>
+  <span class="hint" id="vocHint">Top themes surfacing this week</span>
+</div>
+<div class="grid row-2-1">
+  <div class="card">
+    <h3>Emerging themes — velocity</h3>
+    <div class="caption">Theme strength = volume × recency × revenue weight</div>
+    <div id="themesChart" class="chart chart-tall"></div>
+    <div class="sources" id="vocSources"></div>
+  </div>
+  <div class="card">
+    <h3>Verbatims worth your attention</h3>
+    <div id="verbatims"></div>
+  </div>
+</div>
+<!-- SECTION 3: DEAL INTEL -->
+<div class="section-title">
+  <h2>3 · Deal intelligence — where product is making or breaking pipeline</h2>
+  <span class="hint" id="dealHint">Open and recent-loss opps stitched to the specific roadmap items they depend on</span>
+</div>
+<div class="grid row-2">
+  <div class="card">
+    <h3>ARR-weighted feature gaps — open pipeline</h3>
+    <div class="caption" id="gapsCaption">Sum of opportunity ARR where feature is cited as a blocker</div>
+    <div id="gapsChart" class="chart chart-tall"></div>
+    <div class="sources"><span class="src salesforce" id="gapsSFsrc">Salesforce · 42 opps</span><span class="src gong">Gong · blocker tagging</span><span class="src jira">Jira · roadmap linkage</span></div>
+  </div>
+  <div class="card">
+    <h3 id="lossesTitle">Competitive losses this quarter</h3>
+    <div class="caption">Closed-lost opps by competitor · hover for the top reason cluster</div>
+    <div id="lossesChart" class="chart chart-tall"></div>
+    <div class="sources"><span class="src salesforce">Salesforce</span><span class="src gong">Gong transcripts</span></div>
+  </div>
+</div>
+<!-- SECTION 4: SERVICEABILITY -->
+<div class="section-title">
+  <h2>4 · Serviceability &amp; quality — what's breaking in production</h2>
+  <span class="hint">Escalations, SEVs, defect escape, and top reliability hotspots</span>
+</div>
+<div class="grid row-3">
+  <div class="card">
+    <h3 id="escTitle">Escalations</h3>
+    <div class="caption">Customer-raised Slack escalations, by severity</div>
+    <div id="escalationsChart" class="chart"></div>
+    <div class="sources"><span class="src slack">Slack · #cs-escalations</span><span class="src jira">Jira · ESC project</span></div>
+  </div>
+  <div class="card">
+    <h3>Defect escape by component</h3>
+    <div class="caption" id="escapeCaption">% of bugs reaching customers vs caught pre-GA</div>
+    <div id="escapeChart" class="chart"></div>
+    <div class="sources"><span class="src github">GitHub · PR labels</span><span class="src jira">Jira · QA FTR</span></div>
+  </div>
+  <div class="card">
+    <h3>Top reliability hotspots</h3>
+    <table><tbody id="hotspotTable"></tbody></table>
+    <div class="sources"><span class="src slack">PagerDuty</span><span class="src jira">Jira</span><span class="src github">GitHub</span></div>
+  </div>
+</div>
+<!-- SECTION 5: DELIVERY HEALTH -->
+<div class="section-title">
+  <h2>5 · R&amp;D delivery health — are we shipping what we committed?</h2>
+  <span class="hint" id="deliveryHint">Pod-level view of commitments, cycle time, and WIP</span>
+</div>
+<div class="grid row-2-1">
+  <div class="card">
+    <h3 id="podTitle">Pod delivery scorecard</h3>
+    <table>
+      <thead><tr><th>Pod</th><th>Lead</th><th>Committed</th><th>Shipped</th><th>On-track</th><th>Cycle time</th><th>Trend</th></tr></thead>
+      <tbody id="podTable"></tbody>
+    </table>
+    <div class="sources"><span class="src jira">Jira · Roadmap</span><span class="src github">GitHub · PR throughput</span><span class="src confluence">Confluence · PRDs</span></div>
+  </div>
+  <div class="card">
+    <h3>Cycle time — org-wide</h3>
+    <div id="cycleChart" class="chart chart-tall"></div>
+    <div class="sources"><span class="src github">GitHub</span><span class="src jira">Jira</span></div>
+  </div>
+</div>
+<!-- SECTION 6: PEOPLE -->
+<div class="section-title">
+  <h2>6 · People &amp; org signal — where the team is thriving or straining</h2>
+  <span class="hint">Derived from meeting load, PR review latency, on-call burden, and 1:1 sentiment</span>
+</div>
+<div class="grid row-3">
+  <div class="card">
+    <h3>Team load index</h3>
+    <div class="caption">Composite of meeting hours, on-call, cross-team asks</div>
+    <div id="loadChart" class="chart"></div>
+    <div class="sources"><span class="src gmail">GCal</span><span class="src slack">Slack</span><span class="src github">GitHub</span></div>
+  </div>
+  <div class="card">
+    <h3 id="recogTitle">Recognition signal</h3>
+    <table><tbody id="recogTable"></tbody></table>
+    <div class="sources"><span class="src slack">Slack · kudos channels</span><span class="src gmail">Meeting notes</span></div>
+  </div>
+  <div class="card">
+    <h3>Blocked cross-team asks</h3>
+    <table><tbody id="blockedTable"></tbody></table>
+    <div class="sources"><span class="src jira">Jira</span><span class="src slack">Slack threads</span></div>
+  </div>
+</div>
+<!-- ASK THE BRAIN -->
+<div class="section-title">
+  <h2>7 · Ask the company brain</h2>
+  <span class="hint">Pre-computed leadership questions · every answer is provenance-linked</span>
+</div>
+<div class="ask">
+  <div class="grid row-3" id="askGrid"></div>
+</div>
+<div class="footer">
+  <div>Demo dashboard · data is synthetic and generated to illustrate the art of the possible on a unified spend and customer graph.</div>
+  <div id="refreshedAt">Last refreshed · Thu May 28, 2026 09:12 PT</div>
+</div>
+</div>
+<script>
+const AX = {axisLine:{lineStyle:{color:'#2a3560'}},splitLine:{lineStyle:{color:'#1a2347'}},axisLabel:{color:'#8695bd',fontSize:11}};
+const TOOLTIP = {backgroundColor:'#0f1836',borderColor:'#28397a',textStyle:{color:'#e7ecf7'}};
+/* ============================================================
+   PERIOD DATASETS — week / 4wk / qtd
+   All figures synthetic, designed to move realistically between
+   horizons so leaders can feel the shift.
+============================================================ */
+const DATA = {
+  week: {
+    subtitle: "Live view of product, customers, and delivery · Week of Mon May 25 – Thu May 28, 2026 · Powered by Outlay's product, customer and delivery graph",
+    refreshedAt: "Last refreshed · Thu May 28, 2026 09:12 PT",
+    kpis: [
+      {label:"WAU (wk ending 5/25)", val:"1.94M", delta:"▲ 3.1% WoW · pace 2.3%/wk needed for EOFY", cls:"up"},
+      {label:"Roadmap on-track", val:"72%", delta:"▼ 6 pts WoW · 4 roadmap items slipped", cls:"down"},
+      {label:"At-risk ARR flagged", val:"$11.8M", delta:"▲ $2.4M new this week", cls:"down"},
+      {label:"Defect escape rate", val:"4.2%", delta:"▼ 1.1 pts WoW · below 5% target", cls:"up"},
+      {label:"Feature adoption (new launches, T+30)", val:"58%", delta:"→ flat · 2 under-performers", cls:"flat"},
+      {label:"Top cross-functional signal", val:"3 Tier‑1 accounts raising multi-entity controls in the same week", delta:"→ pattern detected", cls:"up"}
+    ],
+    adoptHint:"Recent GA launches · adoption benchmarked vs expected curve",
+    adoptTitle:"Adoption curves — last 6 GA launches",
+    adoption: {
+      x:['T+1','T+2','T+3','T+4','T+5','T+6'],
+      series:[
+        {name:'Expected curve', data:[18,32,45,55,62,68], dashed:true, color:'#8695bd'},
+        {name:'Agentic Spend Audit', data:[22,44,62,74,82,88], color:'#4ad295'},
+        {name:'Smart Receipt Match', data:[20,36,50,65,null,null], color:'#6aa3ff'},
+        {name:'Spend Report Builder', data:[19,34,48,60,null,null], color:'#7ee0c1'},
+        {name:'Shared Budgets', data:[14,26,38,53,null,null], color:'#b088ff'},
+        {name:'Approval Agent Library', data:[11,19,27,40,null,null], color:'#ffb547'},
+        {name:'Mileage Capture beta', data:[8,14,22,32,null,null], color:'#ff6b81'}
+      ]
+    },
+    perfRows:[
+      ["Agentic Spend Audit","PN","Priya","green","+34%","Pulling 12% of WAU"],
+      ["Smart Receipt Match","LO","Lena","green","+18%","Mobile capture use case resonating"],
+      ["Spend Report Builder","HC","Hannah","green","+9%","Heavy in mid-market segment"],
+      ["Shared Budgets","HC","Hannah","amber","-4%","Discovery gap on invite flow"],
+      ["Approval Agent Library","PN","Priya","red","-27%","Blocked by Controls policy ask"],
+      ["Mileage Capture beta","DS","Diego","red","-41%","Browser compat issue on Edge"]
+    ],
+    vocHint:"Top themes this week · Gong, Zendesk, Slack-Connect, CSM notes, product feedback",
+    vocSources:'<span class="src gong">Gong · 412 calls</span><span class="src zendesk">Zendesk · 1,284 tickets</span><span class="src slack">Slack-Connect · 38 channels</span><span class="src gmail">Gmail · CSM threads</span><span class="src salesforce">Salesforce notes</span>',
+    themes:{
+      labels:['Multi-entity / subsidiary support','Real-time budget enforcement','Receipt match accuracy','Shared budget bugs','SSO / SCIM drift','Approval policy automation','Integrations · QuickBooks sync','Categorization latency'],
+      base:[42,38,28,24,22,18,14,10],
+      delta:[18,14,6,9,3,12,-2,-4]
+    },
+    verbatims:[
+      ['"If Outlay doesn\'t give us real-time budget enforcement by next quarter, we\'ll have to pause the company-wide rollout."','Pinecrest Dental Group · Controller · Gong call 5/26'],
+      ['"Smart Receipt Match is the only reason our managers stopped chasing paper receipts. Please do not regress this."','Caldera Studios · Head of Finance · Zendesk thread 5/25'],
+      ['"We want Outlay to be our system of record for spend, not one of three. What\'s the multi-entity story?"','Northpeak Labs · VP Finance · Slack-Connect 5/27'],
+      ['"Shared budgets are broken for us — invited managers land on a blank page."','Maple & Co · IT Admin · Zendesk ticket 5/26']
+    ],
+    dealHint:"Open and recent-loss opps stitched to the specific roadmap items they depend on",
+    gapsCaption:"Sum of opportunity ARR where feature is cited as a blocker in MEDDPICC or Gong · open pipe as of 5/28",
+    gapsSF:"Salesforce · 42 opps",
+    gaps:{
+      labels:['Multi-entity spend governance','Department budget workspaces','NetSuite connector parity','EU data residency','SOC 2 audit log export','Corporate travel booking','Xero sync at scale'],
+      values:[4.3,2.9,2.1,1.8,1.4,1.1,0.6]
+    },
+    lossesTitle:"Competitive losses this quarter",
+    losses:[
+      {value:7,name:'Brex · "undercut us on price"'},
+      {value:4,name:'SAP Concur · "enterprise standard, already in place"'},
+      {value:3,name:'Expensify · "good enough, cheaper"'},
+      {value:2,name:'Spreadsheets / manual process'},
+      {value:2,name:'No decision'}
+    ],
+    escTitle:"Escalations · last 12 weeks",
+    escX:['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12'],
+    esc:{sev1:[0,1,0,1,0,0,1,0,0,0,1,0], sev2:[3,4,2,5,6,4,3,5,6,4,5,3], sev3:[9,8,11,10,12,9,13,10,11,14,11,9]},
+    escapeCaption:"% of bugs reaching customers vs caught pre-GA · last 30d",
+    escape:{labels:['Cards','Integrations','Receipts','Reports','Core Expense','Admin','Auth'], values:[9.1,8.4,5.2,4.8,3.1,2.9,1.8]},
+    hotspotRows:[
+      ["Integrations · QuickBooks sync","red","SEV2","3 accts"],
+      ["Receipts · OCR processing","amber","SEV3","7 accts"],
+      ["Reports · share permissions","amber","SEV3","5 accts"],
+      ["Auth · SCIM drift","red","SEV2","2 accts"],
+      ["Cards · virtual card auth expiry","amber","SEV3","4 accts"]
+    ],
+    deliveryHint:"Pod-level view of commitments, cycle time, and WIP · this week",
+    podTitle:"Pod delivery scorecard · this week",
+    pod:[
+      {pod:"Cards & Controls",initials:"PN",lead:"Priya",com:3,ship:2,status:"green",statusTxt:"On plan",cycle:"11.2d",spark:"0,18 15,15 30,16 45,10 60,8 80,6",color:"#4ad295"},
+      {pod:"Core Expense",initials:"DS",lead:"Diego",com:4,ship:2,status:"amber",statusTxt:"At risk",cycle:"14.1d",spark:"0,10 15,12 30,11 45,15 60,17 80,18",color:"#ffb547"},
+      {pod:"Reporting & Insights",initials:"HC",lead:"Hannah",com:2,ship:2,status:"green",statusTxt:"On plan",cycle:"9.4d",spark:"0,16 15,14 30,10 45,9 60,8 80,7",color:"#4ad295"},
+      {pod:"Receipts & Mobile",initials:"LO",lead:"Lena",com:2,ship:2,status:"green",statusTxt:"On plan",cycle:"10.1d",spark:"0,14 15,12 30,11 45,10 60,9 80,8",color:"#4ad295"},
+      {pod:"Platform · Acct Sync",initials:"MW",lead:"Marcus",com:3,ship:1,status:"red",statusTxt:"Off plan",cycle:"18.7d",spark:"0,8 15,10 30,12 45,14 60,17 80,20",color:"#ff6b81"},
+      {pod:"Admin & Controls",initials:"AN",lead:"Anil",com:3,ship:2,status:"green",statusTxt:"On plan",cycle:"10.8d",spark:"0,15 15,13 30,12 45,11 60,10 80,8",color:"#4ad295"},
+      {pod:"Integrations & Ingest",initials:"NK",lead:"Noah",com:3,ship:2,status:"amber",statusTxt:"At risk",cycle:"13.4d",spark:"0,12 15,13 30,12 45,14 60,15 80,16",color:"#ffb547"}
+    ],
+    cycleX:['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12'],
+    cycle:[
+      {name:'Org median', color:'#6aa3ff', area:true, data:[10.2,10.4,10.1,10.6,11.0,10.9,11.3,11.6,11.9,12.1,12.4,12.2]},
+      {name:'Platform · Acct Sync', color:'#ff6b81', data:[11.1,11.4,12.0,12.8,13.6,14.2,15.0,15.7,16.4,17.1,18.0,18.7]},
+      {name:'Cards pod', color:'#4ad295', data:[12.1,11.6,11.4,11.3,11.1,10.9,11.0,10.8,10.8,11.0,11.1,11.2]}
+    ],
+    load:{labels:['Cards','Core Expense','Reports','Receipts','Platform · Acct Sync','Admin & Controls','Integrations'],
+          values:[58,72,54,61,89,64,76], colors:['#4ad295','#ffb547','#4ad295','#4ad295','#ff6b81','#ffb547','#ffb547']},
+    recogTitle:"Recognition signal · last 2 weeks",
+    recogRows:[["RT","Ravi T.","Cards · 7 shoutouts"],["OB","Owen B.","Platform · 5 shoutouts"],["SD","Sara D.","Go-to-market · 5 shoutouts"],["MK","Mina K.","Integrations · 4 shoutouts"]],
+    blockedRows:[["Cards → Platform (acct sync SLOs)","red","14d stuck"],["Reports → Security (sharing policy)","amber","6d stuck"],["Receipts → Integrations (NetSuite ingest)","amber","4d stuck"],["Core Exp → Design (mileage entry UX)","grey","2d stuck"]],
+    ask:[
+      {q:"What's the #1 thing blocking my pipeline this week?",
+       a:"<b>Multi-entity spend governance.</b> Cited as a hard blocker in 7 opps totaling <b>$4.3M ARR</b>, up from 2 opps last week. All 7 are mid-market, 4 are Tier-1 (Pinecrest Dental Group, Northpeak Labs, Caldera Studios, Brightwell Foods).<br/><b>Related roadmap item:</b> <a>SPND-4412 · Spend Control Plane</a> · owned by Anil · slipped from Q3 to Q4.",
+       p:"Salesforce (opp stage + MEDDPICC) · Gong (blocker tagging, last 30d) · Jira (roadmap linkage)"},
+      {q:"Which recent launch is under-performing and why?",
+       a:"<b>Approval Agent Library</b> is tracking <b>-27% vs plan at T+4w</b>. Adoption is concentrated in finance-ops-heavy orgs and stalled everywhere else. Top reason (Gong + Zendesk): <i>admins won't enable until there's an approval policy model.</i> Mileage Capture beta is -41% but driven by a single Edge browser bug already in flight.",
+       p:"Sigma (WAU cube) · Gong (admin conversations) · Zendesk · Jira (feature flags)"},
+      {q:"Which pod is most at risk and what would unblock them?",
+       a:"<b>Platform · Acct Sync (Marcus).</b> Off plan by 6 items, cycle time climbing 4 weeks in a row to <b>18.7d</b>. Root signal: 14-day stuck cross-team ask into them from Cards pod, and two SEV2 incidents eating on-call.<br/><b>Suggested action:</b> re-staff 1 engineer from Integrations for 2 weeks; resolve the Cards ↔ Platform interface doc.",
+       p:"Jira cycle time · GitHub PR throughput · PagerDuty · Slack thread analytics"},
+      {q:"Where am I about to lose a customer and don't know it yet?",
+       a:"<b>Maple & Co · $1.2M ARR.</b> Signals stacking: two Shared Budgets tickets unresolved 9+ days, WAU down 14% in 3 weeks, exec sponsor went cold on email, competitor mention in last QBR. Not yet in CS's at-risk list.<br/><b>Suggested action:</b> CPO-to-CFO touch + fast-track SPND-4619.",
+       p:"Zendesk · Sigma (account WAU) · Gmail · Gong · Salesforce"},
+      {q:"What are customers asking for that we aren't tracking?",
+       a:"<b>\"Multi-entity / subsidiary workspaces.\"</b> Emerging theme: 0 mentions 6 weeks ago → 31 this week across Gong, Zendesk, and Slack-Connect. Not yet a roadmap item. Riverside Architects specifically asked.<br/><b>Suggested action:</b> open an exploration item; Lena is closest PM.",
+       p:"Gong theme mining · Zendesk tags · Slack-Connect channels"},
+      {q:"If I had to cut scope this week, where should I cut?",
+       a:"Cut or defer <b>Mileage Capture expansion</b> (low adoption, single-browser blocker, no ARR attached) before cutting <b>multi-entity controls</b> (blocks $4.3M pipeline and 3 Tier-1 QBRs). Scope-cut candidates ranked by ARR-at-stake, customer ask volume, and strategic theme alignment.",
+       p:"Sigma · Salesforce · Gong · Jira · strategy doc embeddings"}
+    ]
+  },
+  "4wk": {
+    subtitle: "Rolling 4-week view · Mon May 4 – Thu May 28, 2026 · Powered by Outlay's product, customer and delivery graph",
+    refreshedAt: "Last refreshed · Thu May 28, 2026 09:12 PT · 4-week window",
+    kpis: [
+      {label:"WAU (4-wk avg)", val:"1.88M", delta:"▲ 9.4% vs prior 4wk · pace holding for EOFY", cls:"up"},
+      {label:"Roadmap on-track (4-wk avg)", val:"78%", delta:"▼ 3 pts vs prior month · trending worse", cls:"down"},
+      {label:"At-risk ARR (peak in window)", val:"$15.4M", delta:"▲ $6.1M vs prior 4wk · 5 new accounts flagged", cls:"down"},
+      {label:"Defect escape rate (4-wk)", val:"4.8%", delta:"▼ 0.4 pts MoM · under target all 4 weeks", cls:"up"},
+      {label:"Feature adoption T+30 (4-wk avg)", val:"61%", delta:"▲ 3 pts vs last month", cls:"up"},
+      {label:"Top cross-functional signal", val:"8 mid-market accounts citing budget controls · new theme forming", delta:"→ promote to category", cls:"up"}
+    ],
+    adoptHint:"All GA launches in the last 4 weeks · benchmarked vs expected curve",
+    adoptTitle:"Adoption curves — all 4-week GA launches",
+    adoption: {
+      x:['T+1','T+2','T+3','T+4','T+5','T+6'],
+      series:[
+        {name:'Expected curve', data:[18,32,45,55,62,68], dashed:true, color:'#8695bd'},
+        {name:'Agentic Spend Audit', data:[22,44,62,74,82,88], color:'#4ad295'},
+        {name:'Smart Receipt Match', data:[20,36,50,65,72,77], color:'#6aa3ff'},
+        {name:'Spend Report Builder', data:[19,34,48,60,66,70], color:'#7ee0c1'},
+        {name:'Shared Budgets', data:[14,26,38,53,59,62], color:'#b088ff'},
+        {name:'Approval Agent Library', data:[11,19,27,40,44,46], color:'#ffb547'},
+        {name:'Mileage Capture beta', data:[8,14,22,32,34,35], color:'#ff6b81'}
+      ]
+    },
+    perfRows:[
+      ["Agentic Spend Audit","PN","Priya","green","+31%","Steady climber · 14% of WAU"],
+      ["Smart Receipt Match","LO","Lena","green","+15%","Adoption broadened outside mid-market"],
+      ["Spend Report Builder","HC","Hannah","green","+7%","Flattening but above plan"],
+      ["Shared Budgets","HC","Hannah","amber","-6%","Invite flow fix partially shipped"],
+      ["Approval Agent Library","PN","Priya","red","-22%","Controls blocker persists"],
+      ["Mileage Capture beta","DS","Diego","red","-38%","Edge fix shipped Wk16; recovery slow"]
+    ],
+    vocHint:"Top themes · last 4 weeks · Gong, Zendesk, Slack-Connect, CSM notes, product feedback",
+    vocSources:'<span class="src gong">Gong · 1,642 calls</span><span class="src zendesk">Zendesk · 4,918 tickets</span><span class="src slack">Slack-Connect · 38 channels</span><span class="src gmail">Gmail · CSM threads</span><span class="src salesforce">Salesforce notes</span>',
+    themes:{
+      labels:['Real-time budget enforcement','Multi-entity / subsidiary support','Approval policy automation','Receipt match accuracy','Shared budget bugs','SSO / SCIM drift','Integrations · QuickBooks sync','Categorization latency'],
+      base:[128,92,81,74,62,58,46,34],
+      delta:[44,38,32,14,22,11,8,-6]
+    },
+    verbatims:[
+      ['"Budget control is becoming the board-level question for us — we need a clear lever by end of quarter."','Brightwell Foods · CFO · Gong call 5/14'],
+      ['"The multi-entity story is the single gap between Outlay and a company-wide rollout."','Northpeak Labs · VP Finance · QBR 5/7'],
+      ['"Spend Report Builder is the feature our managers demo to their teams. Don\'t break sharing again."','Caldera Studios · Head of Finance · Slack-Connect 5/20'],
+      ['"Receipt match accuracy has improved noticeably since April — we\'re dropping the manual audit step."','Sundial Logistics · COO · Gong 5/22']
+    ],
+    dealHint:"4-week rollup · open and closed-lost opps stitched to roadmap items",
+    gapsCaption:"ARR at stake where feature was cited as a blocker anywhere in the last 4 weeks",
+    gapsSF:"Salesforce · 96 opps touched",
+    gaps:{
+      labels:['Multi-entity spend governance','Department budget workspaces','NetSuite connector parity','Approval policy engine','EU data residency','SOC 2 audit log export','Corporate travel booking'],
+      values:[12.8,8.4,5.6,5.1,4.2,3.3,2.6]
+    },
+    lossesTitle:"Competitive losses · last 4 weeks",
+    losses:[
+      {value:11,name:'Brex · "undercut us on price"'},
+      {value:7,name:'SAP Concur · "enterprise standard, already in place"'},
+      {value:5,name:'Expensify · "good enough, cheaper"'},
+      {value:3,name:'Spreadsheets / manual process'},
+      {value:4,name:'No decision'}
+    ],
+    escTitle:"Escalations · 4-week window",
+    escX:['Wk-4','Wk-3','Wk-2','Wk-1'],
+    esc:{sev1:[1,0,1,0], sev2:[4,5,4,3], sev3:[11,10,14,9]},
+    escapeCaption:"% of bugs reaching customers · 4-week window",
+    escape:{labels:['Cards','Integrations','Receipts','Reports','Core Expense','Admin','Auth'], values:[8.6,7.9,5.8,5.1,3.4,3.2,2.1]},
+    hotspotRows:[
+      ["Integrations · QuickBooks sync","red","Recurring","8 accts"],
+      ["Platform · Acct sync latency","red","Recurring","6 accts"],
+      ["Receipts · OCR processing","amber","Intermittent","11 accts"],
+      ["Reports · share permissions","amber","Intermittent","9 accts"],
+      ["Auth · SCIM drift","red","Recurring","5 accts"]
+    ],
+    deliveryHint:"4-week view · commitments, cycle time, and WIP",
+    podTitle:"Pod delivery scorecard · last 4 weeks",
+    pod:[
+      {pod:"Cards & Controls",initials:"PN",lead:"Priya",com:11,ship:9,status:"green",statusTxt:"On plan",cycle:"11.0d",spark:"0,17 15,14 30,13 45,11 60,10 80,9",color:"#4ad295"},
+      {pod:"Core Expense",initials:"DS",lead:"Diego",com:15,ship:10,status:"amber",statusTxt:"At risk",cycle:"13.4d",spark:"0,12 15,13 30,12 45,14 60,15 80,15",color:"#ffb547"},
+      {pod:"Reporting & Insights",initials:"HC",lead:"Hannah",com:8,ship:7,status:"green",statusTxt:"On plan",cycle:"9.6d",spark:"0,14 15,12 30,11 45,10 60,9 80,8",color:"#4ad295"},
+      {pod:"Receipts & Mobile",initials:"LO",lead:"Lena",com:8,ship:7,status:"green",statusTxt:"On plan",cycle:"10.3d",spark:"0,13 15,12 30,11 45,10 60,9 80,8",color:"#4ad295"},
+      {pod:"Platform · Acct Sync",initials:"MW",lead:"Marcus",com:10,ship:5,status:"red",statusTxt:"Off plan",cycle:"17.2d",spark:"0,9 15,11 30,13 45,15 60,17 80,19",color:"#ff6b81"},
+      {pod:"Admin & Controls",initials:"AN",lead:"Anil",com:9,ship:8,status:"green",statusTxt:"On plan",cycle:"10.9d",spark:"0,14 15,13 30,12 45,11 60,10 80,9",color:"#4ad295"},
+      {pod:"Integrations & Ingest",initials:"NK",lead:"Noah",com:12,ship:9,status:"amber",statusTxt:"At risk",cycle:"12.8d",spark:"0,11 15,12 30,12 45,13 60,14 80,15",color:"#ffb547"}
+    ],
+    cycleX:['Wk-15','Wk-14','Wk-13','Wk-12','Wk-11','Wk-10','Wk-9','Wk-8','Wk-7','Wk-6','Wk-5','Wk-4'],
+    cycle:[
+      {name:'Org median', color:'#6aa3ff', area:true, data:[9.8,10.0,10.2,10.4,10.1,10.6,11.0,10.9,11.3,11.6,11.9,12.1]},
+      {name:'Platform · Acct Sync', color:'#ff6b81', data:[10.4,10.8,11.1,11.4,12.0,12.8,13.6,14.2,15.0,15.7,16.4,17.2]},
+      {name:'Cards pod', color:'#4ad295', data:[12.6,12.3,12.1,11.6,11.4,11.3,11.1,10.9,11.0,10.8,10.8,11.0]}
+    ],
+    load:{labels:['Cards','Core Expense','Reports','Receipts','Platform · Acct Sync','Admin & Controls','Integrations'],
+          values:[62,70,56,59,84,66,73], colors:['#4ad295','#ffb547','#4ad295','#4ad295','#ff6b81','#ffb547','#ffb547']},
+    recogTitle:"Recognition signal · last 4 weeks",
+    recogRows:[["RT","Ravi T.","Cards · 19 shoutouts"],["OB","Owen B.","Platform · 14 shoutouts"],["SD","Sara D.","GTM · 12 shoutouts"],["MK","Mina K.","Integrations · 11 shoutouts"]],
+    blockedRows:[["Cards → Platform (acct sync SLOs)","red","28d stuck · repeat"],["Reports → Security (sharing policy)","amber","14d stuck · 2nd instance"],["Receipts → Integrations (NetSuite ingest)","amber","11d stuck"],["Core Exp → Design (mileage entry UX)","grey","6d avg"]],
+    ask:[
+      {q:"What's the dominant theme of my last 4 weeks?",
+       a:"<b>Budget controls &amp; multi-entity governance.</b> Mentions 3.2× prior month across Gong, Zendesk, and Slack-Connect. Now blocking <b>$12.8M</b> of open ARR vs $5.1M a month ago.<br/><b>Implication:</b> this is no longer a feature, it's a category. Consider elevating to a standalone bet.",
+       p:"Gong · Zendesk · Slack-Connect · Salesforce · theme mining across 4 weeks"},
+      {q:"What's the trendline on my roadmap execution?",
+       a:"<b>On-track % slipped from 81% → 78%</b> over the last 4 weeks. Two of three slipped roadmap items trace back to the <b>Platform · Acct Sync</b> pod. All other pods held or improved.",
+       p:"Jira roadmap · GitHub · Confluence PRD status"},
+      {q:"Which features shipped are decisively winning?",
+       a:"<b>Agentic Spend Audit</b> (+31% vs plan) and <b>Smart Receipt Match</b> (+15%) are sustained wins across the 4-week window. Both are pulling new WAU in the mid-market segment.",
+       p:"Sigma WAU cube · launch tracker · Jira roadmap"},
+      {q:"Where is customer sentiment shifting?",
+       a:"Sentiment on <b>receipt match accuracy</b> shifted from mixed to positive (CSAT 4.1 → 4.5). Sentiment on <b>budget governance</b> shifted from neutral to urgent. Shared budgets sentiment shifted negative for the second consecutive month.",
+       p:"Zendesk CSAT · Gong sentiment · product feedback"},
+      {q:"Which account's health degraded most?",
+       a:"<b>Maple & Co · $1.2M ARR.</b> WAU down 14% across 4 weeks, 2 unresolved Shared Budgets tickets, exec went cold. <b>Coastline Retail · $2.8M ARR</b> also degrading: 9% WAU drop, 3 SEV2s in-quarter. Neither is on CS's formal at-risk list.",
+       p:"Sigma (account WAU) · Zendesk · Salesforce · Gong · Gmail"},
+      {q:"Where should I rebalance headcount this month?",
+       a:"<b>+1 engineer from Integrations → Platform · Acct Sync</b> for a 4-week loan. Cycle time on Platform is up 55% over the window, and 3 of their 6 WIP items are gating Cards pod shipping. Expected ROI: unblocks $4.3M pipeline item.",
+       p:"Jira cycle time · GitHub PR throughput · roadmap linkage"}
+    ]
+  },
+  qtd: {
+    subtitle: "Quarter to date · Sun Mar 1 – Thu May 28, 2026 (Q2 FY26) · Powered by Outlay's product, customer and delivery graph",
+    refreshedAt: "Last refreshed · Thu May 28, 2026 09:12 PT · Q2 FY26 QTD",
+    kpis: [
+      {label:"WAU (entry → latest)", val:"1.56M → 1.94M", delta:"▲ 24.4% QTD · above target curve", cls:"up"},
+      {label:"Roadmap on-track (QTD avg)", val:"81%", delta:"▼ 4 pts vs prior Q · 11 items slipped", cls:"down"},
+      {label:"At-risk ARR (peak)", val:"$22.7M", delta:"▲ $9.8M QTD · 14 accts touched", cls:"down"},
+      {label:"Defect escape rate (QTD)", val:"5.3%", delta:"▼ 0.9 pts QoQ · improving", cls:"up"},
+      {label:"Feature adoption T+30 (QTD avg)", val:"64%", delta:"▲ 7 pts QoQ · launches landing better", cls:"up"},
+      {label:"Top cross-functional signal", val:"14 mid-market accounts converging on multi-entity controls + budgets · new product category", delta:"→ strategic bet", cls:"up"}
+    ],
+    adoptHint:"All GA launches this quarter (11 features) · benchmarked vs expected curve",
+    adoptTitle:"Adoption curves — Q2 FY26 GA launches",
+    adoption: {
+      x:['T+1','T+3','T+5','T+7','T+9','T+11'],
+      series:[
+        {name:'Expected curve', data:[18,45,62,72,78,82], dashed:true, color:'#8695bd'},
+        {name:'Agentic Spend Audit', data:[22,62,82,90,93,95], color:'#4ad295'},
+        {name:'Smart Categorization GA', data:[24,48,68,78,84,87], color:'#6aa3ff'},
+        {name:'Smart Receipt Match', data:[20,50,72,80,83,85], color:'#7ee0c1'},
+        {name:'Spend Report Builder', data:[19,48,66,72,75,77], color:'#b088ff'},
+        {name:'Approval Agent Library (admin gated)', data:[11,27,44,52,56,58], color:'#ffb547'},
+        {name:'Mileage Capture beta', data:[8,22,34,38,40,41], color:'#ff6b81'}
+      ]
+    },
+    perfRows:[
+      ["Agentic Spend Audit","PN","Priya","green","+38%","Category-defining launch of Q2"],
+      ["Smart Categorization GA","MW","Marcus","green","+22%","Accuracy story resonating"],
+      ["Smart Receipt Match","LO","Lena","green","+20%","Replacing manual receipt entry"],
+      ["Spend Report Builder","HC","Hannah","green","+11%","Heaviest use in mid-market segment"],
+      ["Shared Budgets","HC","Hannah","amber","-5%","Invite flow partially fixed"],
+      ["Approval Agent Library","PN","Priya","red","-24%","Controls bundle would unlock"],
+      ["Mileage Capture beta","DS","Diego","red","-36%","Consider sunset or pivot"]
+    ],
+    vocHint:"Top themes · Q2 FY26 QTD · Gong, Zendesk, Slack-Connect, CSM notes, product feedback",
+    vocSources:'<span class="src gong">Gong · 4,820 calls</span><span class="src zendesk">Zendesk · 14,210 tickets</span><span class="src slack">Slack-Connect · 38 channels</span><span class="src gmail">Gmail · CSM threads</span><span class="src salesforce">Salesforce notes</span>',
+    themes:{
+      labels:['Real-time budget enforcement','Approval policy automation','Multi-entity / subsidiary support','Receipt match accuracy','Shared budget bugs','Integrations · QuickBooks sync','SSO / SCIM drift','Categorization latency'],
+      base:[384,298,214,198,172,148,122,84],
+      delta:[142,118,108,42,46,22,18,-28]
+    },
+    verbatims:[
+      ['"Budget governance is the line between Outlay being a tool and Outlay being our finance platform. We need it by end of Q3."','Brightwell Foods · CFO · QBR 3/18'],
+      ['"We\'ve standardized on Outlay for spend across the company. Now help us control budgets by entity."','Pinecrest Dental Group · Controller · QBR 5/4'],
+      ['"Smart Receipt Match has replaced two tools for us this quarter. Keep going."','Caldera Studios · COO · QBR 4/28'],
+      ['"Multi-entity workspaces would change how our finance team operates."','Riverside Architects · Controller · Gong 5/9']
+    ],
+    dealHint:"Quarter to date · all opps touched, stitched to roadmap items",
+    gapsCaption:"ARR at stake across open and touched opps this quarter · MEDDPICC + Gong blocker tagging",
+    gapsSF:"Salesforce · 312 opps touched QTD",
+    gaps:{
+      labels:['Multi-entity spend governance','Approval policy engine','Department budget workspaces','NetSuite connector parity','EU data residency','SOC 2 audit log export','Corporate travel booking'],
+      values:[28.6,19.2,14.4,9.8,7.1,5.6,4.3]
+    },
+    lossesTitle:"Competitive losses · Q2 FY26 QTD",
+    losses:[
+      {value:28,name:'Brex · "undercut us on price"'},
+      {value:16,name:'SAP Concur · "enterprise standard, already in place"'},
+      {value:11,name:'Expensify · "good enough, cheaper"'},
+      {value:8,name:'Spreadsheets / manual process'},
+      {value:9,name:'No decision'}
+    ],
+    escTitle:"Escalations · Q2 FY26 QTD",
+    escX:['Mar-1','Mar-2','Mar-3','Mar-4','Apr-1','Apr-2','Apr-3','Apr-4','May-1','May-2','May-3','May-4'],
+    esc:{sev1:[1,0,1,0,1,1,0,1,0,1,0,0], sev2:[5,6,4,5,6,7,5,6,5,4,5,3], sev3:[12,14,13,15,13,12,14,16,13,11,14,9]},
+    escapeCaption:"% of bugs reaching customers · Q2 FY26 QTD",
+    escape:{labels:['Cards','Integrations','Receipts','Reports','Core Expense','Admin','Auth'], values:[9.8,8.7,6.3,5.9,3.8,3.5,2.4]},
+    hotspotRows:[
+      ["Integrations · QuickBooks sync","red","Chronic","14 accts"],
+      ["Platform · Acct sync latency","red","Chronic","9 accts"],
+      ["Receipts · OCR processing","amber","Intermittent","22 accts"],
+      ["Reports · share permissions","amber","Intermittent","18 accts"],
+      ["Auth · SCIM drift","red","Chronic","8 accts"]
+    ],
+    deliveryHint:"QTD · commitments, cycle time, and WIP · Q2 FY26",
+    podTitle:"Pod delivery scorecard · Q2 FY26 QTD",
+    pod:[
+      {pod:"Cards & Controls",initials:"PN",lead:"Priya",com:14,ship:9,status:"green",statusTxt:"On plan",cycle:"11.2d",spark:"0,18 15,15 30,16 45,10 60,8 80,6",color:"#4ad295"},
+      {pod:"Core Expense",initials:"DS",lead:"Diego",com:18,ship:11,status:"amber",statusTxt:"At risk",cycle:"14.1d",spark:"0,10 15,12 30,11 45,15 60,17 80,18",color:"#ffb547"},
+      {pod:"Reporting & Insights",initials:"HC",lead:"Hannah",com:10,ship:8,status:"green",statusTxt:"On plan",cycle:"9.4d",spark:"0,16 15,14 30,10 45,9 60,8 80,7",color:"#4ad295"},
+      {pod:"Receipts & Mobile",initials:"LO",lead:"Lena",com:9,ship:7,status:"green",statusTxt:"On plan",cycle:"10.1d",spark:"0,14 15,12 30,11 45,10 60,9 80,8",color:"#4ad295"},
+      {pod:"Platform · Acct Sync",initials:"MW",lead:"Marcus",com:12,ship:6,status:"red",statusTxt:"Off plan",cycle:"18.7d",spark:"0,8 15,10 30,12 45,14 60,17 80,20",color:"#ff6b81"},
+      {pod:"Admin & Controls",initials:"AN",lead:"Anil",com:11,ship:9,status:"green",statusTxt:"On plan",cycle:"10.8d",spark:"0,15 15,13 30,12 45,11 60,10 80,8",color:"#4ad295"},
+      {pod:"Integrations & Ingest",initials:"NK",lead:"Noah",com:15,ship:10,status:"amber",statusTxt:"At risk",cycle:"13.4d",spark:"0,12 15,13 30,12 45,14 60,15 80,16",color:"#ffb547"}
+    ],
+    cycleX:['Mar-1','Mar-2','Mar-3','Mar-4','Apr-1','Apr-2','Apr-3','Apr-4','May-1','May-2','May-3','May-4'],
+    cycle:[
+      {name:'Org median', color:'#6aa3ff', area:true, data:[9.4,9.6,9.8,10.1,10.2,10.4,10.6,11.0,11.3,11.6,11.9,12.2]},
+      {name:'Platform · Acct Sync', color:'#ff6b81', data:[9.8,10.4,11.1,11.8,12.4,13.2,14.1,15.0,15.8,16.6,17.6,18.7]},
+      {name:'Cards pod', color:'#4ad295', data:[13.2,12.8,12.4,12.1,11.8,11.5,11.3,11.1,11.0,10.9,11.0,11.2]}
+    ],
+    load:{labels:['Cards','Core Expense','Reports','Receipts','Platform · Acct Sync','Admin & Controls','Integrations'],
+          values:[60,74,55,62,86,67,75], colors:['#4ad295','#ffb547','#4ad295','#4ad295','#ff6b81','#ffb547','#ffb547']},
+    recogTitle:"Recognition signal · Q2 QTD",
+    recogRows:[["RT","Ravi T.","Cards · 58 shoutouts"],["OB","Owen B.","Platform · 44 shoutouts"],["SD","Sara D.","GTM · 41 shoutouts"],["MK","Mina K.","Integrations · 38 shoutouts"]],
+    blockedRows:[["Cards → Platform (acct sync SLOs)","red","Chronic · repeat each sprint"],["Reports → Security (sharing policy)","amber","Recurring · 4 instances QTD"],["Receipts → Integrations (NetSuite ingest)","amber","Recurring · 3 instances"],["Core Exp → Design (mileage entry UX)","grey","Cleared"]],
+    ask:[
+      {q:"What's the story of this quarter in one sentence?",
+       a:"We <b>outperformed on WAU (+24%)</b> and feature adoption on our AI bets, but a single pod — <b>Platform · Acct Sync</b> — became the bottleneck, and a new customer theme (<b>multi-entity controls + budgets</b>) grew into a $28M ARR demand we didn't plan for.",
+       p:"Sigma · Jira · Gong · Zendesk · Salesforce · rolled up across the quarter"},
+      {q:"What's the category-defining opportunity we should commit to in Q3?",
+       a:"<b>Multi-entity spend governance &amp; budget control plane.</b> 14 mid-market accounts, $28.6M ARR at stake, 3.5× demand growth across the quarter. No competitor can credibly ship this at SMB price points because they lack the unified spend graph.<br/><b>Suggested bet:</b> elevate to a standalone product surface, owned PM TBD.",
+       p:"Gong theme mining · Salesforce · internal strategy docs · competitive intel"},
+      {q:"Which launches deserve doubling down and which should we sunset?",
+       a:"<b>Double down:</b> Agentic Spend Audit, Smart Categorization GA, Smart Receipt Match.<br/><b>Sunset or pivot:</b> Mileage Capture beta (−36% QTD, no ARR attached, low strategic fit).<br/><b>Bundle-to-unlock:</b> Approval Agent Library into the controls bet.",
+       p:"Sigma WAU cube · launch tracker · Salesforce · Jira"},
+      {q:"Which pod has held the org back and what's the pattern?",
+       a:"<b>Platform · Acct Sync.</b> Cycle time grew from 9.8d → 18.7d over the quarter. 6 of 12 committed items slipped. Pattern: chronic cross-team dependency with Cards pod, two SEV2 recurring incidents, under-resourced relative to its blast radius.",
+       p:"Jira · GitHub · PagerDuty · Slack thread analytics"},
+      {q:"Which accounts are the highest-signal churn risks entering Q3?",
+       a:"<b>Maple & Co ($1.2M), Coastline Retail ($2.8M), Tandem Health ($3.4M).</b> All three show stacking signals: WAU drop, unresolved high-value tickets, cooling exec engagement, competitive mention. Not yet on CS formal at-risk list — worth a CPO-level intervention before QBRs.",
+       p:"Sigma · Zendesk · Salesforce · Gmail · Gong"},
+      {q:"If I had to pick three Q3 strategic moves, what should they be?",
+       a:"1. <b>Stand up the multi-entity / budget control plane</b> as a named product bet.<br/>2. <b>Re-org around Platform · Acct Sync</b> — add 2 engineers, clarify Cards↔Platform interface.<br/>3. <b>Drive a Tier-1 save motion</b> against the 3 stacking-signal accounts before their next QBR.",
+       p:"Cross-source synthesis across strategy docs, roadmap, customer data, and org signal"}
+    ]
+  }
+};
+/* ============================================================
+   RENDER STATE
+   ============================================================ */
+let charts = {};
+function mkKPI(i){
+  const k = DATA[period].kpis[i-1];
+  document.getElementById('k'+i+'-label').textContent = k.label;
+  document.getElementById('k'+i+'-val').textContent = k.val;
+  const del = document.getElementById('k'+i+'-delta');
+  del.className = 'delta ' + k.cls;
+  del.textContent = k.delta;
+}
+let period = 'week';
+function initChart(id){
+  if(charts[id]) return charts[id];
+  charts[id] = echarts.init(document.getElementById(id));
+  return charts[id];
+}
+function fade(el){ el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade'); }
+function applyPeriod(p){
+  period = p;
+  const d = DATA[p];
+  document.querySelectorAll('#filters .chip[data-period]').forEach(c=>{
+    c.classList.toggle('active', c.dataset.period===p);
+  });
+  document.getElementById('subtitle').textContent = d.subtitle;
+  document.getElementById('refreshedAt').textContent = d.refreshedAt;
+  document.getElementById('adoptHint').textContent = d.adoptHint;
+  document.getElementById('adoptTitle').textContent = d.adoptTitle;
+  document.getElementById('vocHint').textContent = d.vocHint;
+  document.getElementById('vocSources').innerHTML = d.vocSources;
+  document.getElementById('dealHint').textContent = d.dealHint;
+  document.getElementById('gapsCaption').textContent = d.gapsCaption;
+  document.getElementById('gapsSFsrc').textContent = d.gapsSF;
+  document.getElementById('lossesTitle').textContent = d.lossesTitle;
+  document.getElementById('escTitle').textContent = d.escTitle;
+  document.getElementById('escapeCaption').textContent = d.escapeCaption;
+  document.getElementById('deliveryHint').textContent = d.deliveryHint;
+  document.getElementById('podTitle').textContent = d.podTitle;
+  document.getElementById('recogTitle').textContent = d.recogTitle;
+  for(let i=1;i<=6;i++) mkKPI(i);
+  fade(document.getElementById('kpiStrip'));
+  // Perf table
+  document.getElementById('perfTable').innerHTML = d.perfRows.map(r=>`
+    <tr><td>${r[0]}</td><td><div class="person"><span class="avatar">${r[1]}</span>${r[2]}</div></td>
+    <td><span class="pill ${r[3]}">${r[4]}</span></td><td>${r[5]}</td></tr>`).join('');
+  // Verbatims
+  document.getElementById('verbatims').innerHTML = d.verbatims.map(v=>`
+    <div class="quote">${v[0]}<div class="who">${v[1]}</div></div>`).join('');
+  // Hotspots
+  document.getElementById('hotspotTable').innerHTML = d.hotspotRows.map(r=>`
+    <tr><td>${r[0]}</td><td><span class="pill ${r[1]}">${r[2]}</span></td><td class="tag">${r[3]}</td></tr>`).join('');
+  // Pod scorecard
+  document.getElementById('podTable').innerHTML = d.pod.map(p=>`
+    <tr><td>${p.pod}</td>
+      <td><div class="person"><span class="avatar">${p.initials}</span>${p.lead}</div></td>
+      <td>${p.com}</td><td>${p.ship}</td>
+      <td><span class="pill ${p.status}">${p.statusTxt}</span></td>
+      <td>${p.cycle}</td>
+      <td><svg class="mini-spark" viewBox="0 0 80 24"><polyline fill="none" stroke="${p.color}" stroke-width="2" points="${p.spark}"/></svg></td></tr>`).join('');
+  // Recognition
+  document.getElementById('recogTable').innerHTML = d.recogRows.map(r=>`
+    <tr><td><div class="person"><span class="avatar">${r[0]}</span>${r[1]}</div></td><td class="tag">${r[2]}</td></tr>`).join('');
+  // Blocked asks
+  document.getElementById('blockedTable').innerHTML = d.blockedRows.map(r=>`
+    <tr><td>${r[0]}</td><td><span class="pill ${r[1]}">${r[2]}</span></td></tr>`).join('');
+  // Ask the brain
+  document.getElementById('askGrid').innerHTML = d.ask.map(a=>`
+    <div class="q"><div class="qtext">${a.q}</div><div class="ans">${a.a}</div><div class="prov">Sources: ${a.p}</div></div>`).join('');
+  // Charts
+  initChart('adoptionChart').setOption({
+    tooltip:{trigger:'axis',...TOOLTIP},
+    legend:{textStyle:{color:'#cfdcff'},top:0,itemWidth:10,itemHeight:10},
+    grid:{left:40,right:20,top:36,bottom:30},
+    xAxis:{type:'category',data:d.adoption.x,...AX},
+    yAxis:{type:'value',name:'% eligible WAU',nameTextStyle:{color:'#8695bd'},...AX},
+    series: d.adoption.series.map(s=>({
+      name:s.name, type:'line', smooth:!s.dashed, data:s.data,
+      symbol:s.dashed?'none':'circle',
+      itemStyle:{color:s.color},
+      lineStyle: s.dashed ? {type:'dashed', color:s.color} : {}
+    }))
+  }, true);
+  initChart('themesChart').setOption({
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},...TOOLTIP},
+    legend:{textStyle:{color:'#cfdcff'},top:0,itemWidth:10,itemHeight:10},
+    grid:{left:200,right:30,top:36,bottom:30},
+    xAxis:{type:'value',...AX},
+    yAxis:{type:'category',data:[...d.themes.labels].reverse(),...AX,axisLabel:{color:'#cfdcff',fontSize:12}},
+    series:[
+      {name:'In window',type:'bar',stack:'t',data:[...d.themes.base].reverse(),itemStyle:{color:'#6aa3ff'}},
+      {name:'Delta vs prior',type:'bar',stack:'t',data:[...d.themes.delta].reverse(),itemStyle:{color:'#7ee0c1'}}
+    ]
+  }, true);
+  initChart('gapsChart').setOption({
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},...TOOLTIP,valueFormatter:v=>'$'+v+'M'},
+    grid:{left:210,right:30,top:20,bottom:30},
+    xAxis:{type:'value',name:'ARR at stake ($M)',nameTextStyle:{color:'#8695bd'},...AX},
+    yAxis:{type:'category',data:[...d.gaps.labels].reverse(),...AX,axisLabel:{color:'#cfdcff',fontSize:12}},
+    series:[{type:'bar',data:[...d.gaps.values].reverse(),itemStyle:{color:'#ff6b81'},label:{show:true,position:'right',color:'#cfdcff',formatter:'${c}M'}}]
+  }, true);
+  initChart('lossesChart').setOption({
+    tooltip:{trigger:'item',...TOOLTIP},
+    legend:{textStyle:{color:'#cfdcff'},bottom:0,itemWidth:10,itemHeight:10},
+    series:[{type:'pie',radius:['40%','70%'],center:['50%','45%'],data:d.losses,label:{color:'#cfdcff',fontSize:11},itemStyle:{borderColor:'#0b1020',borderWidth:2}}]
+  }, true);
+  initChart('escalationsChart').setOption({
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},...TOOLTIP},
+    legend:{textStyle:{color:'#cfdcff'},top:0,itemWidth:10,itemHeight:10},
+    grid:{left:40,right:20,top:36,bottom:30},
+    xAxis:{type:'category',data:d.escX,...AX},
+    yAxis:{type:'value',...AX},
+    series:[
+      {name:'SEV1',type:'bar',stack:'s',data:d.esc.sev1,itemStyle:{color:'#ff6b81'}},
+      {name:'SEV2',type:'bar',stack:'s',data:d.esc.sev2,itemStyle:{color:'#ffb547'}},
+      {name:'SEV3',type:'bar',stack:'s',data:d.esc.sev3,itemStyle:{color:'#6aa3ff'}}
+    ]
+  }, true);
+  initChart('escapeChart').setOption({
+    tooltip:{trigger:'axis',...TOOLTIP,valueFormatter:v=>v+'%'},
+    grid:{left:100,right:30,top:20,bottom:30},
+    xAxis:{type:'value',max:12,...AX,axisLabel:{...AX.axisLabel,formatter:'{value}%'}},
+    yAxis:{type:'category',data:[...d.escape.labels].reverse(),...AX,axisLabel:{color:'#cfdcff'}},
+    series:[{type:'bar',data:[...d.escape.values].reverse(),itemStyle:{color:'#ffb547'},label:{show:true,position:'right',color:'#cfdcff',formatter:'{c}%'}}]
+  }, true);
+  initChart('cycleChart').setOption({
+    tooltip:{trigger:'axis',...TOOLTIP,valueFormatter:v=>v+'d'},
+    legend:{textStyle:{color:'#cfdcff'},top:0,itemWidth:10,itemHeight:10},
+    grid:{left:40,right:20,top:36,bottom:30},
+    xAxis:{type:'category',data:d.cycleX,...AX},
+    yAxis:{type:'value',name:'days',nameTextStyle:{color:'#8695bd'},...AX},
+    series: d.cycle.map(s=>({
+      name:s.name, type:'line', smooth:true, data:s.data,
+      itemStyle:{color:s.color},
+      areaStyle: s.area ? {color:'rgba(106,163,255,0.1)'} : undefined
+    }))
+  }, true);
+  initChart('loadChart').setOption({
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},...TOOLTIP},
+    grid:{left:140,right:30,top:20,bottom:30},
+    xAxis:{type:'value',max:100,...AX},
+    yAxis:{type:'category',data:[...d.load.labels].reverse(),...AX,axisLabel:{color:'#cfdcff'}},
+    series:[{type:'bar',
+      data: d.load.values.map((v,i)=>({value:v,itemStyle:{color:d.load.colors[i]}})).reverse(),
+      label:{show:true,position:'right',color:'#cfdcff',formatter:'{c}'}}]
+  }, true);
+}
+// Wire up the chips
+document.querySelectorAll('#filters .chip[data-period]').forEach(chip=>{
+  chip.addEventListener('click',()=>applyPeriod(chip.dataset.period));
+});
+// Initial render
+applyPeriod('week');
+window.addEventListener('resize',()=>{
+  Object.values(charts).forEach(c=>c.resize());
+});
+</script>
+</body>
+</html>
